@@ -1,5 +1,6 @@
 package ru.uitesting.pages;
 
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
@@ -13,6 +14,15 @@ public class MainPage extends BasePage {
 
     @FindBy(xpath = "//*[contains(text(), 'Информация')]")
     private WebElement infoMenuItem;
+
+    @FindBy(css = ".dp-1e3lq48-root-card")
+    private WebElement searchBlock;
+
+    @FindBy(css = "button[data-testid='ads-popup-close-icon']")
+    private WebElement closeAdsBannerButton;
+
+    @FindBy(css = "button[data-testid='policy-popup-close-icon']")
+    private WebElement closeCookieBannerButton;
 
     public MainPage(WebDriver driver) {
         super(driver);
@@ -34,5 +44,31 @@ public class MainPage extends BasePage {
         wait.until(ExpectedConditions.visibilityOf(infoMenuItem));
         new Actions(driver).moveToElement(infoMenuItem).perform();
         return new InfoMenuPage(driver);
+    }
+
+    public void closeAllBanners() {
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(closeAdsBannerButton)).click();
+        } catch (Exception ignored) {}
+
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(closeCookieBannerButton)).click();
+        } catch (Exception ignored) {}
+    }
+
+    public SearchBlockPage scrollToSearchBlock() {
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                org.openqa.selenium.By.cssSelector(".dp-1e3lq48-root-card")
+        ));
+
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center'});", searchBlock
+        );
+
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                org.openqa.selenium.By.cssSelector("input[placeholder='Откуда']")
+        ));
+
+        return new SearchBlockPage(driver);
     }
 }
