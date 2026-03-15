@@ -24,6 +24,12 @@ public class MainPage extends BasePage {
     @FindBy(css = "button[data-testid='policy-popup-close-icon']")
     private WebElement closeCookieBannerButton;
 
+    @FindBy(css = "footer")
+    private WebElement footer;
+
+    @FindBy(css = "a[href='/services/booking-management']")
+    private WebElement bookingManagementLink;
+
     public MainPage(WebDriver driver) {
         super(driver);
     }
@@ -70,5 +76,30 @@ public class MainPage extends BasePage {
         ));
 
         return new SearchBlockPage(driver);
+    }
+
+    public BookingManagementPage clickBookingManagementInFooter() {
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                org.openqa.selenium.By.cssSelector("footer")
+        ));
+
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'end', behavior: 'smooth'});",
+                footer
+        );
+
+        WebElement bookingLink = wait.until(
+                ExpectedConditions.elementToBeClickable(bookingManagementLink)
+        );
+
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        bookingLink.click();
+
+        return new BookingManagementPage(driver);
     }
 }
