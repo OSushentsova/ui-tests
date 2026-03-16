@@ -1,144 +1,101 @@
 package ru.uitesting.pages;
 
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import java.util.ArrayList;
+import com.codeborne.selenide.Selenide;
+import com.codeborne.selenide.SelenideElement;
+import org.openqa.selenium.By;
+
+import java.util.Set;
+
+import static com.codeborne.selenide.Selectors.*;
+import static com.codeborne.selenide.Selenide.*;
+import static com.codeborne.selenide.Condition.*;
 
 public class BookingManagementPage extends BasePage {
 
-    @FindBy(css = "input[placeholder='Номер бронирования или билета']")
-    private WebElement bookingNumberInput;
+    private final SelenideElement bookingNumberInput = $("input[placeholder='Номер бронирования или билета']");
+    private final SelenideElement lastNameInput = $("input[placeholder='Фамилия клиента']");
+    private final SelenideElement searchButton = $(By.xpath("//button[@type='submit']//span[text()='Поиск']/.."));
 
-    @FindBy(css = "input[placeholder='Фамилия клиента']")
-    private WebElement lastNameInput;
-
-    @FindBy(xpath = "//button[@type='submit']//span[text()='Поиск']/..")
-    private WebElement searchButton;
-
-    @FindBy(css = "a.common-warning__close")
-    private WebElement cookieCloseButton;
-
-    @FindBy(css = "input#searchOrderAgreeChb")
-    private WebElement agreeCheckbox;
-
-    @FindBy(css = "button.btn_search--order")
-    private WebElement findOrderButton;
-
-    @FindBy(css = "div.message_error")
-    private WebElement errorMessage;
-
-    public BookingManagementPage(WebDriver driver) {
-        super(driver);
-    }
+    private final SelenideElement cookieBanner = $("div.common-warning__inner");
+    private final SelenideElement agreeCheckbox = $("#searchOrderAgreeChb");
+    private final SelenideElement findOrderButton = $("button.btn_search--order");
+    private final SelenideElement errorMessage = $("div.message_error");
 
     public boolean isOnBookingManagementPage() {
-        return driver.getCurrentUrl().contains("/services/booking-management");
+        String currentUrl = Selenide.executeJavaScript("return window.location.href").toString();
+        return currentUrl.contains("/services/booking-management");
     }
 
     public boolean isBookingNumberFieldDisplayed() {
-        return wait.until(ExpectedConditions.visibilityOf(bookingNumberInput)).isDisplayed();
+        return bookingNumberInput.shouldBe(visible).isDisplayed();
     }
 
     public boolean isLastNameFieldDisplayed() {
-        return wait.until(ExpectedConditions.visibilityOf(lastNameInput)).isDisplayed();
+        return lastNameInput.shouldBe(visible).isDisplayed();
     }
 
     public boolean isSearchButtonDisplayed() {
-        return wait.until(ExpectedConditions.visibilityOf(searchButton)).isDisplayed();
+        return searchButton.shouldBe(visible).isDisplayed();
     }
 
     public void enterBookingNumber(String number) {
-        WebElement field = wait.until(ExpectedConditions.elementToBeClickable(bookingNumberInput));
-        field.click();
-        field.clear();
-        field.sendKeys(number);
+        bookingNumberInput.shouldBe(enabled, visible).click();
+        bookingNumberInput.clear();
+        bookingNumberInput.sendKeys(number);
     }
 
     public void enterLastName(String lastName) {
-        WebElement field = wait.until(ExpectedConditions.elementToBeClickable(lastNameInput));
-        field.click();
-        field.clear();
-        field.sendKeys(lastName);
+        lastNameInput.shouldBe(enabled, visible).click();
+        lastNameInput.clear();
+        lastNameInput.sendKeys(lastName);
     }
 
     public void clickSearchButton() {
-        wait.until(ExpectedConditions.elementToBeClickable(searchButton)).click();
+        searchButton.shouldBe(enabled, visible).click();
     }
 
     public void switchToNewTab() {
-        wait.until(driver -> driver.getWindowHandles().size() > 1);
-        ArrayList<String> tabs = new ArrayList<>(driver.getWindowHandles());
-        driver.switchTo().window(tabs.get(tabs.size() - 1));
-        wait.until(ExpectedConditions.presenceOfElementLocated(
-                org.openqa.selenium.By.cssSelector("body")
-        ));
+        sleep(2000);
+        Set<String> windowHandles = Selenide.webdriver().driver().getWebDriver().getWindowHandles();
+        if (windowHandles.size() > 1) {
+            String[] handles = windowHandles.toArray(new String[0]);
+            Selenide.switchTo().window(handles[handles.length - 1]);
+        }
+        $("body").shouldBe(exist);
     }
 
     public boolean isOnTicketPage(String bookingNumber, String lastName) {
-        return driver.getCurrentUrl().contains("/search-order/" + bookingNumber + "/" + lastName);
+        String currentUrl = Selenide.executeJavaScript("return window.location.href").toString();
+        return currentUrl.contains("/search-order/" + bookingNumber + "/" + lastName);
     }
 
     public void closeCookieBanner() {
         try {
-            WebElement banner = wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(
-                            org.openqa.selenium.By.cssSelector("div.common-warning__inner")
-                    )
-            );
-
-            WebElement closeButton = banner.findElement(
-                    org.openqa.selenium.By.cssSelector("a.common-warning__close")
-            );
-
-            ((JavascriptExecutor) driver).executeScript(
-                    "arguments[0].scrollIntoView({block: 'center'});", closeButton
-            );
-
-            Thread.sleep(500);
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", closeButton);
-
-            wait.until(ExpectedConditions.invisibilityOf(banner));
-
-        } catch (Exception ignored) {
-        }
+            cookieBanner.shouldBe(visible, exist);
+            SelenideElement closeButton = cookieBanner.$("a.common-warning__close");
+            if (closeButton.exists()) {
+                executeJavaScript("arguments[0].click();", closeButton);
+                cookieBanner.should(disappear);
+            }
+        } catch (Exception ignored) {}
     }
 
     public void clickAgreeCheckbox() {
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(
-                org.openqa.selenium.By.cssSelector("div.common-warning__inner")
-        ));
-
-        WebElement checkbox = wait.until(
-                ExpectedConditions.presenceOfElementLocated(
-                        org.openqa.selenium.By.cssSelector("input#searchOrderAgreeChb")
-                )
-        );
-
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center'});", checkbox
-        );
-
-        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", checkbox);
+        sleep(1000);
+        SelenideElement checkbox = agreeCheckbox.shouldBe(exist);
+        checkbox.scrollIntoView("{block: 'center'}");
+        if (!checkbox.isSelected()) {
+            executeJavaScript("arguments[0].click();", checkbox);
+        }
     }
 
     public void clickFindOrderButton() {
-        WebElement button = wait.until(
-                ExpectedConditions.elementToBeClickable(findOrderButton)
-        );
-
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center'});", button
-        );
-
-        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", button);
+        findOrderButton.shouldBe(visible, enabled).click();
     }
 
     public boolean isErrorMessageDisplayed() {
         try {
-            return wait.until(ExpectedConditions.visibilityOf(errorMessage)).isDisplayed();
+            return errorMessage.shouldBe(visible).isDisplayed();
         } catch (Exception e) {
             return false;
         }
@@ -146,7 +103,7 @@ public class BookingManagementPage extends BasePage {
 
     public String getErrorMessageText() {
         try {
-            return wait.until(ExpectedConditions.visibilityOf(errorMessage)).getText();
+            return errorMessage.shouldBe(visible).getText();
         } catch (Exception e) {
             return "";
         }

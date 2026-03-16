@@ -1,9 +1,13 @@
 package ru.uitesting.pages;
 
+import com.codeborne.selenide.SelenideElement;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
+
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.codeborne.selenide.Selenide.*;
+import static com.codeborne.selenide.Condition.*;
 
 public class InfoMenuPage extends BasePage {
 
@@ -13,27 +17,14 @@ public class InfoMenuPage extends BasePage {
             "О компании"
     );
 
-    private static final String TITLES_XPATH = EXPECTED_TITLES.stream()
-            .map(title -> "//*[contains(text(), '" + title + "')]")
-            .collect(Collectors.joining(" | "));
-
-    public InfoMenuPage(WebDriver driver) {
-        super(driver);
-    }
-
     public boolean isExpandedAreaDisplayed() {
-        try {
-            return wait.until(driver1 ->
-                    !driver1.findElements(By.xpath(TITLES_XPATH)).isEmpty()
-            );
-        } catch (Exception e) {
-            return false;
-        }
+        return EXPECTED_TITLES.stream()
+                .anyMatch(title -> $(By.xpath("//*[contains(text(), '" + title + "')]")).isDisplayed());
     }
 
     public List<String> getSectionTitles() {
-        return driver.findElements(By.xpath(TITLES_XPATH)).stream()
-                .map(el -> el.getText().trim())
+        return EXPECTED_TITLES.stream()
+                .map(title -> $(By.xpath("//*[contains(text(), '" + title + "')]")).getText().trim())
                 .filter(text -> !text.isEmpty())
                 .distinct()
                 .collect(Collectors.toList());

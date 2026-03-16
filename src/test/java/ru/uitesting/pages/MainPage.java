@@ -1,105 +1,79 @@
 package ru.uitesting.pages;
 
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
+import com.codeborne.selenide.Selenide;
+import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.WebDriverRunner;
+import org.junit.jupiter.api.Assertions;
+
+import static com.codeborne.selenide.Condition.*;
+import static com.codeborne.selenide.Selectors.*;
+import static com.codeborne.selenide.Selenide.*;
+import static org.mockito.ArgumentMatchers.contains;
 
 public class MainPage extends BasePage {
 
-    @FindBy(css = "[class*='logo'], img[alt*='Победа']")
-    private WebElement logo;
-
-    @FindBy(xpath = "//*[contains(text(), 'Информация')]")
-    private WebElement infoMenuItem;
-
-    @FindBy(css = ".dp-1e3lq48-root-card")
-    private WebElement searchBlock;
-
-    @FindBy(css = "button[data-testid='ads-popup-close-icon']")
-    private WebElement closeAdsBannerButton;
-
-    @FindBy(css = "button[data-testid='policy-popup-close-icon']")
-    private WebElement closeCookieBannerButton;
-
-    @FindBy(css = "footer")
-    private WebElement footer;
-
-    @FindBy(css = "a[href='/services/booking-management']")
-    private WebElement bookingManagementLink;
-
-    public MainPage(WebDriver driver) {
-        super(driver);
-    }
+    private final SelenideElement logo = $("[class*='logo'], img[alt*='Победа']");
+    private final SelenideElement infoMenuItem = $(byText("Информация"));
+    private final SelenideElement searchBlock = $(".dp-1e3lq48-root-card");
+    private final SelenideElement closeAdsBannerButton = $("button[data-testid='ads-popup-close-icon']");
+    private final SelenideElement closeCookieBannerButton = $("button[data-testid='policy-popup-close-icon']");
+    private final SelenideElement footer = $("footer");
+    private final SelenideElement bookingManagementLink = $("a[href='/services/booking-management']");
 
     public void open() {
-        driver.get("https://flypobeda.ru/");
+        Selenide.open("https://flypobeda.ru/");
     }
 
     public String getPageTitle() {
-        return driver.getTitle();
+        return Selenide.title();
     }
 
     public boolean isLogoDisplayed() {
-        return wait.until(ExpectedConditions.visibilityOf(logo)).isDisplayed();
+        return logo.shouldBe(visible).isDisplayed();
     }
 
     public InfoMenuPage hoverOverInfoMenu() {
-        wait.until(ExpectedConditions.visibilityOf(infoMenuItem));
-        new Actions(driver).moveToElement(infoMenuItem).perform();
-        return new InfoMenuPage(driver);
+        infoMenuItem.shouldBe(visible).hover();
+        return new InfoMenuPage();
     }
 
     public void closeAllBanners() {
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(closeAdsBannerButton)).click();
+            closeAdsBannerButton.shouldBe(visible).click();
         } catch (Exception ignored) {}
 
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(closeCookieBannerButton)).click();
+            closeCookieBannerButton.shouldBe(visible).click();
         } catch (Exception ignored) {}
     }
 
     public SearchBlockPage scrollToSearchBlock() {
-        wait.until(ExpectedConditions.presenceOfElementLocated(
-                org.openqa.selenium.By.cssSelector(".dp-1e3lq48-root-card")
-        ));
-
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center'});", searchBlock
-        );
-
-        wait.until(ExpectedConditions.presenceOfElementLocated(
-                org.openqa.selenium.By.cssSelector("input[placeholder='Откуда']")
-        ));
-
-        return new SearchBlockPage(driver);
+        searchBlock.shouldBe(exist).scrollIntoView("{block: 'center'}");
+        $("input[placeholder='Откуда']").shouldBe(exist);
+        return new SearchBlockPage();
     }
 
     public BookingManagementPage clickBookingManagementInFooter() {
-        wait.until(ExpectedConditions.presenceOfElementLocated(
-                org.openqa.selenium.By.cssSelector("footer")
-        ));
 
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'end', behavior: 'smooth'});",
-                footer
-        );
+        footer.shouldBe(exist, visible).scrollIntoView("{block: 'end'}");
 
-        WebElement bookingLink = wait.until(
-                ExpectedConditions.elementToBeClickable(bookingManagementLink)
-        );
+        sleep(1000);
 
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        bookingManagementLink.shouldBe(visible, enabled);
+
+        sleep(500);
+
+        bookingManagementLink.click();
+
+        for (int i = 0; i < 10; i++) {
+            String currentUrl = Selenide.executeJavaScript("return window.location.href").toString();
+            if (currentUrl.contains("/services/booking-management")) {
+                return new BookingManagementPage();
+            }
+            sleep(500);
         }
 
-        bookingLink.click();
-
-        return new BookingManagementPage(driver);
+        throw new AssertionError("URL does not contain '/services/booking-management' after click. Current URL: "
+                + Selenide.executeJavaScript("return window.location.href").toString());
     }
 }
