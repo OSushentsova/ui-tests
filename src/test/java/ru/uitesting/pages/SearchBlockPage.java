@@ -1,11 +1,11 @@
 package ru.uitesting.pages;
 
-import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 
-import static com.codeborne.selenide.Selenide.*;
 import static com.codeborne.selenide.Condition.*;
+import static com.codeborne.selenide.Selenide.*;
 
 public class SearchBlockPage extends BasePage {
 
@@ -14,22 +14,27 @@ public class SearchBlockPage extends BasePage {
     private final SelenideElement departureDateInput = $("input[placeholder='Туда']");
     private final SelenideElement returnDateInput = $("input[placeholder='Обратно']");
 
+    @Step("Check if 'From' field is displayed")
     public boolean isFromFieldDisplayed() {
         return fromInput.shouldBe(visible).isDisplayed();
     }
 
+    @Step("Check if 'To' field is displayed")
     public boolean isToFieldDisplayed() {
         return toInput.shouldBe(visible).isDisplayed();
     }
 
+    @Step("Check if 'Departure date' field is displayed")
     public boolean isDepartureDateFieldDisplayed() {
         return departureDateInput.shouldBe(visible).isDisplayed();
     }
 
+    @Step("Check if 'Return date' field is displayed")
     public boolean isReturnDateFieldDisplayed() {
         return returnDateInput.shouldBe(visible).isDisplayed();
     }
 
+    @Step("Enter departure city: {city}")
     public void enterFromCity(String city) {
         fromInput.shouldBe(enabled, visible).click();
         fromInput.clear();
@@ -41,6 +46,7 @@ public class SearchBlockPage extends BasePage {
                 .shouldBe(visible, enabled).click();
     }
 
+    @Step("Enter destination city: {city}")
     public void enterToCity(String city) {
         toInput.shouldBe(enabled, visible).click();
         toInput.clear();
@@ -50,25 +56,21 @@ public class SearchBlockPage extends BasePage {
                 .shouldBe(visible, enabled).click();
     }
 
+    @Step("Click search button")
     public void clickSearchButton() {
         $(By.xpath("//button//span[text()='Поиск']/.."))
                 .shouldBe(visible, enabled).click();
     }
 
+    @Step("Check if departure date field is highlighted red")
     public boolean isDepartureDateHighlightedRed() {
         try {
             SelenideElement parent = departureDateInput.parent();
-
             parent.shouldBe(exist, visible);
-
             sleep(1000);
-
             String borderColor = parent.getCssValue("border-color");
-            System.out.println("Parent border color: " + borderColor); // временно для диагностики
-
             return borderColor != null &&
                     (borderColor.contains("213, 0, 98") || borderColor.contains("213,0,98"));
-
         } catch (Exception e) {
             return false;
         }

@@ -1,11 +1,12 @@
 package ru.uitesting.tests;
 
 import com.codeborne.selenide.Selenide;
+import io.qameta.allure.*;
 import org.junit.jupiter.api.*;
 import ru.uitesting.pages.*;
 
-import static java.lang.Thread.sleep;
-
+@Epic("UI tests for flypobeda.ru website")
+@DisplayName("Test suite for Pobeda airline website main functionality")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class PobedaTests {
     private MainPage mainPage;
@@ -22,7 +23,9 @@ public class PobedaTests {
 
     @Test
     @Order(1)
-    @DisplayName("Page title verification")
+    @Feature("Main Page")
+    @Description("Verify main page title")
+    @Severity(SeverityLevel.BLOCKER)
     public void testPageTitle() {
         mainPage.open();
         String actualTitle = mainPage.getPageTitle();
@@ -33,7 +36,9 @@ public class PobedaTests {
 
     @Test
     @Order(2)
-    @DisplayName("Logo display verification")
+    @Feature("Main Page")
+    @Description("Verify logo is displayed on main page")
+    @Severity(SeverityLevel.CRITICAL)
     public void testLogoDisplayed() {
         mainPage.open();
         Assertions.assertTrue(mainPage.isLogoDisplayed());
@@ -41,7 +46,9 @@ public class PobedaTests {
 
     @Test
     @Order(3)
-    @DisplayName("Info menu dropdown verification")
+    @Feature("Info Menu")
+    @Description("Verify dropdown menu appears when hovering over 'Information' menu item")
+    @Severity(SeverityLevel.NORMAL)
     public void testInfoMenuPopup() {
         mainPage.open();
         mainPage.closeAllBanners();
@@ -54,7 +61,9 @@ public class PobedaTests {
 
     @Test
     @Order(4)
-    @DisplayName("Search block and fields visibility verification")
+    @Feature("Flight Search")
+    @Description("Verify all fields in flight search block are displayed")
+    @Severity(SeverityLevel.CRITICAL)
     public void testSearchBlockVisibility() {
         mainPage.open();
         mainPage.closeAllBanners();
@@ -69,7 +78,9 @@ public class PobedaTests {
 
     @Test
     @Order(5)
-    @DisplayName("Search with cities input and date field validation")
+    @Feature("Flight Search")
+    @Description("Verify search with city input and date field validation")
+    @Severity(SeverityLevel.CRITICAL)
     public void testSearchWithCities() {
         mainPage.open();
         mainPage.closeAllBanners();
@@ -80,12 +91,16 @@ public class PobedaTests {
         searchBlock.enterToCity("Санкт-Петербург");
         searchBlock.clickSearchButton();
 
+        sleep(2000);
+
         Assertions.assertTrue(searchBlock.isDepartureDateHighlightedRed());
     }
 
     @Test
     @Order(6)
-    @DisplayName("Navigation to Booking Management section via footer")
+    @Feature("Booking Management")
+    @Description("Verify navigation to Booking Management section via footer link")
+    @Severity(SeverityLevel.NORMAL)
     public void testBookingManagementNavigation() {
         mainPage.open();
         mainPage.closeAllBanners();
@@ -97,7 +112,9 @@ public class PobedaTests {
 
     @Test
     @Order(7)
-    @DisplayName("Booking management page fields visibility verification")
+    @Feature("Booking Management")
+    @Description("Verify all fields on Booking Management page are displayed")
+    @Severity(SeverityLevel.NORMAL)
     public void testBookingManagementPageElements() {
         mainPage.open();
         mainPage.closeAllBanners();
@@ -111,7 +128,9 @@ public class PobedaTests {
 
     @Test
     @Order(8)
-    @DisplayName("Invalid data handling in booking management")
+    @Feature("Booking Management")
+    @Description("Verify invalid data handling in booking management (positive scenario - test should pass)")
+    @Severity(SeverityLevel.CRITICAL)
     public void testBookingWithInvalidData() {
         String bookingNumber = "XXXXXX";
         String lastName = "Qwerty";
@@ -136,5 +155,25 @@ public class PobedaTests {
         Assertions.assertTrue(bookingPage.isErrorMessageDisplayed());
         Assertions.assertEquals("Заказ с указанными параметрами не найден",
                 bookingPage.getErrorMessageText());
+    }
+
+    @Test
+    @Order(9)
+    @Feature("Demonstration")
+    @Description("Explicitly failing test to demonstrate Allure report")
+    @Severity(SeverityLevel.MINOR)
+    public void testExplicitlyFailingTest() {
+        mainPage.open();
+        mainPage.closeAllBanners();
+
+        Assertions.assertTrue(false, "This test is intentionally failed to demonstrate Allure report");
+    }
+
+    private void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

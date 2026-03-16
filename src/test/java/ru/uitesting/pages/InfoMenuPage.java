@@ -1,13 +1,12 @@
 package ru.uitesting.pages;
 
-import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.codeborne.selenide.Selenide.*;
-import static com.codeborne.selenide.Condition.*;
 
 public class InfoMenuPage extends BasePage {
 
@@ -17,11 +16,13 @@ public class InfoMenuPage extends BasePage {
             "О компании"
     );
 
+    @Step("Check if dropdown menu is displayed")
     public boolean isExpandedAreaDisplayed() {
         return EXPECTED_TITLES.stream()
                 .anyMatch(title -> $(By.xpath("//*[contains(text(), '" + title + "')]")).isDisplayed());
     }
 
+    @Step("Get list of section titles")
     public List<String> getSectionTitles() {
         return EXPECTED_TITLES.stream()
                 .map(title -> $(By.xpath("//*[contains(text(), '" + title + "')]")).getText().trim())
@@ -30,6 +31,7 @@ public class InfoMenuPage extends BasePage {
                 .collect(Collectors.toList());
     }
 
+    @Step("Check if all three sections are present in menu")
     public boolean hasAllRequiredTitles() {
         List<String> foundTitles = getSectionTitles();
         return EXPECTED_TITLES.stream()
